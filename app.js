@@ -9,6 +9,7 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
 const streamingRoutes = require('./routes/streamingRoutes');
 const studioRoutes = require('./routes/studioRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,6 +19,7 @@ app.use(logger);
 app.use(cors({
   origin: process.env.CORS_ORIGIN,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
 }));
 app.use(express.json());
 
@@ -27,6 +29,7 @@ app.get('/', (req, res) => {
 });
 
 // ---------- Route per modul ----------
+app.use('/auth', authRoutes);
 app.use('/tv-series', streamingRoutes);
 app.use('/studios', studioRoutes);
 
