@@ -2,9 +2,11 @@
 // Mengisi basis data dengan 3 studio dan 25 serial streaming. Aman dijalankan berulang:
 // data lama dihapus dulu.
 require('dotenv').config({ quiet: true });
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const Studio = require('./models/studioModel');
 const Streaming = require('./models/streamingModel');
+const User = require('./models/userModel');
 
 const JUDUL = [
   'Rahasia Kampus Tua', 'Detektif Malam', 'Jejak Kota Lama', 'Bayang Senja', 'Lembah Misteri',
@@ -39,7 +41,17 @@ async function main() {
 
   await Streaming.insertMany(serials);
 
+  const username = process.env.SEED_ADMIN_USERNAME || 'admin';
+  const password = process.env.SEED_ADMIN_PASSWORD || 'admin1234';
+  const hashedPassword = await bcrypt.hash(password, 10);
+  await User.findOneAndUpdate(
+    { username },
+    { username, password: hashedPassword, role: 'admin' },
+    { upsert: true },
+  );
+
   console.log(`Seed selesai: ${studio.length} studio, ${serials.length} serial streaming`);
+  console.log(`Akun admin siap digunakan: ${username}`);
   await mongoose.disconnect();
 }
 

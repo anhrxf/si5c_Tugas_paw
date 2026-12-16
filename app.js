@@ -42,6 +42,11 @@ app.get('/error-uji', () => {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
+if (!process.env.MONGODB_URI) {
+  console.error('MONGODB_URI belum dikonfigurasi di file .env root proyek.');
+  process.exit(1);
+}
+
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => {
     console.log('Terhubung ke MongoDB');
